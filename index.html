@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sanket Agrawal — Java Backend Engineer · Payments &amp; Fintech</title>
+<meta name="description" content="Java backend engineer (Spring Boot, Kafka, Redis, PostgreSQL, AWS) building payment and tax systems. Open to roles.">
+<style>
+:root{--bg:#090d18;--fg:#eaeefa;--mut:#93a0bd;--card:#111a2e;--line:#22304d;--a:#6ee7b7;--b:#60a5fa;--c:#a78bfa;--r:#fb7185;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f7fc;--fg:#0f1830;--mut:#52607e;--card:#fff;--line:#d9e1f0;--a:#047857;--b:#2563eb;--c:#7c3aed;--r:#e11d48;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f5f7fc;--fg:#0f1830;--mut:#52607e;--card:#fff;--line:#d9e1f0;--a:#047857;--b:#2563eb;--c:#7c3aed;--r:#e11d48;color-scheme:light}
+:root[data-theme="dark"]{--bg:#090d18;--fg:#eaeefa;--mut:#93a0bd;--card:#111a2e;--line:#22304d;--a:#6ee7b7;--b:#60a5fa;--c:#a78bfa;--r:#fb7185;color-scheme:dark}
+html{scroll-behavior:smooth;scroll-padding-top:calc(68px + env(safe-area-inset-top,0px))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:56px 56px;background-attachment:fixed}
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(70% 60% at 70% 0,color-mix(in srgb,var(--b) 22%,transparent),transparent 70%),var(--bg);opacity:.93;z-index:-1}
+a{color:inherit;text-decoration:none}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+.bar{position:fixed;top:0;left:0;right:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 5vw;padding-top:calc(10px + env(safe-area-inset-top,0px));background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar nav{display:flex;gap:20px;font-size:14px;color:var(--mut);align-items:center}
+.bar nav a:hover{color:var(--fg)}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700}
+.logo svg{width:32px;height:32px}
+.hire{background:linear-gradient(90deg,var(--a),var(--b));color:#06101f!important;font-weight:700;padding:7px 14px;border-radius:999px}
+.prog{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,var(--a),var(--b),var(--c));z-index:30}
+section{padding:90px 5vw;max-width:1120px;margin:0 auto}
+.hero{min-height:100vh;display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding-top:110px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.bar nav a:not(.hire){display:none}}
+.pill{display:inline-flex;gap:8px;align-items:center;font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--a);box-shadow:0 0 0 0 var(--a);animation:ping 1.8s infinite}
+@keyframes ping{70%{box-shadow:0 0 0 9px transparent}}
+h1{font-size:clamp(38px,6.4vw,70px);line-height:1.03;margin:18px 0;letter-spacing:-2px}
+h1 span{background:linear-gradient(90deg,var(--a),var(--b),var(--c));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{color:var(--mut);font-size:18px;max-width:560px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+.btn{padding:12px 22px;border-radius:999px;border:1px solid var(--line);font-weight:600;transition:.25s;background:var(--card);cursor:pointer;color:var(--fg);font-size:15px}
+.btn.p{background:linear-gradient(90deg,var(--a),var(--b));color:#06101f;border:0}
+.btn:hover{transform:translateY(-2px)}
+.scan{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:26px;max-width:560px}
+.scan div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;font-size:14px}
+.scan small{display:block;color:var(--mut);font-size:11px;letter-spacing:1.5px;text-transform:uppercase}
+.demo{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 30px 80px -30px color-mix(in srgb,var(--b) 50%,transparent)}
+.demo h3{margin:0 0 2px;font-size:15px}.demo>p{margin:0 0 12px;color:var(--mut);font-size:13px}
+.pipe{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.node{font:600 11px ui-monospace,Menlo,monospace;padding:6px 9px;border-radius:8px;border:1px solid var(--line);color:var(--mut);transition:.3s}
+.node.on{color:#06101f;background:var(--a);border-color:var(--a)}
+.node.bad{color:#fff;background:var(--r);border-color:var(--r)}
+.led{width:100%;border-collapse:collapse;font:13px ui-monospace,Menlo,monospace;min-height:20px}
+.led td,.led th{padding:6px 8px;border-bottom:1px solid var(--line);text-align:right}.led th{color:var(--mut);font-weight:500}
+.led td:first-child,.led th:first-child{text-align:left}
+.led tr.new{animation:slide .5s}@keyframes slide{from{opacity:0;transform:translateX(-14px)}}
+.msg{font:12px ui-monospace,Menlo,monospace;color:var(--mut);margin:10px 0;min-height:36px}
+.demo .btn{padding:9px 14px;font-size:13px}
+.mq{overflow:hidden;border-block:1px solid var(--line);padding:14px 0;white-space:nowrap;background:color-mix(in srgb,var(--card) 70%,transparent)}
+.mq div{display:inline-block;animation:mq 28s linear infinite;font:600 15px ui-monospace,Menlo,monospace;color:var(--mut)}
+.mq b{color:var(--a);margin:0 18px}
+@keyframes mq{to{transform:translateX(-50%)}}
+h2{font-size:clamp(28px,4vw,42px);margin:0 0 12px;letter-spacing:-1px}
+.sub{color:var(--mut);margin:0 0 34px;max-width:620px}
+.k{color:var(--a);font:600 12px ui-monospace,Menlo,monospace;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;display:block}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:24px;transition:.3s;position:relative;overflow:hidden}
+.card:hover{transform:translateY(-4px);border-color:var(--b)}
+.card .n{font:700 44px ui-monospace,Menlo,monospace;color:var(--line);position:absolute;right:16px;top:6px}
+.card h3{margin:0 0 6px;font-size:19px}.card p,.card li{color:var(--mut);font-size:15px}.card ul{padding-left:18px;margin:10px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.chips span{font:12px ui-monospace,Menlo,monospace;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--a)}
+.reel{position:relative;aspect-ratio:16/9;border-radius:20px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 120% at 20% 0,#1b2a52,#090d18 60%);color:#eaeefa}
+.scene{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;opacity:0;transform:scale(1.08);transition:opacity .8s,transform 1.4s}
+.scene.on{opacity:1;transform:none}
+.scene b{font-size:clamp(44px,12vw,120px);line-height:1;background:linear-gradient(90deg,#6ee7b7,#60a5fa,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.scene p{margin:10px 0 0;font-size:clamp(14px,2.4vw,22px);color:#b8c4e0}
+.dots{position:absolute;bottom:14px;left:0;right:0;display:flex;justify-content:center;gap:8px}
+.dots i{width:28px;height:4px;border-radius:4px;background:#ffffff33;overflow:hidden;display:block}
+.dots i.on:after{content:"";display:block;height:100%;background:#6ee7b7;animation:fill 3.2s linear}
+@keyframes fill{from{width:0}to{width:100%}}
+.tl{border-left:2px solid var(--line);padding-left:26px;position:relative}
+.tl:before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--a);box-shadow:0 0 0 6px color-mix(in srgb,var(--a) 20%,transparent)}
+.tl ul{color:var(--mut);padding-left:18px}.tl li{margin-bottom:8px}
+.tl li b{color:var(--fg)}
+.rv{opacity:0;transform:translateY(32px);transition:opacity .8s cubic-bezier(.2,.7,.2,1),transform .8s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+footer{text-align:center;padding:80px 5vw 60px;border-top:1px solid var(--line);color:var(--mut)}
+footer h2{color:var(--fg)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head>
+<body>
+<div class="prog" id="prog"></div>
+<header class="bar">
+ <a class="logo" href="#top" aria-label="Sanket Agrawal">
+  <svg viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6ee7b7"/><stop offset=".5" stop-color="#60a5fa"/><stop offset="1" stop-color="#a78bfa"/></linearGradient></defs><path d="M32 3 57 17.5v29L32 61 7 46.5v-29z" fill="none" stroke="url(#g)" stroke-width="3.5"/><path d="M40 22c-2-3-5-4-8-4-5 0-8 3-8 6.5 0 9 17 5 17 14 0 3.5-3.5 6-8.5 6-4 0-7-1.5-9-4.5" fill="none" stroke="url(#g)" stroke-width="4" stroke-linecap="round"/></svg>
+  <span>Sanket Agrawal</span></a>
+ <nav><a href="#proof">Proof</a><a href="#work">Work</a><a href="#exp">Experience</a><a href="#skills">Skills</a><a class="hire" href="mailto:agrawalsanket2003@gmail.com">Hire me</a></nav>
+</header>
+
+<section class="hero" id="top">
+ <div>
+  <span class="pill rv"><i></i>Open to Java backend &amp; AI roles</span>
+  <h1 class="rv">Backend engineer for systems where <span>every rupee must balance.</span></h1>
+  <p class="lead rv">I work on live government tax and payment systems at TCS (Kenya Revenue Authority), and I built my own event-driven payments platform to go deeper. Java, Spring Boot, Kafka, Redis, PostgreSQL, AWS.</p>
+  <div class="scan rv">
+   <div><small>Role</small>Java Backend Engineer</div>
+   <div><small>Experience</small>1 yr enterprise (TCS)</div>
+   <div><small>Domain</small>Payments · Tax · Ledgers</div>
+   <div><small>Certified</small>AWS Solutions Architect</div>
+   <div><small>Location</small>Gandhinagar / Indore, India</div>
+   <div><small>Education</small>B.Tech CSE, VIT Chennai</div>
+  </div>
+  <div class="cta rv"><a class="btn p" href="mailto:agrawalsanket2003@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/sanket16" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/starrix16" target="_blank" rel="noopener">GitHub</a></div>
+ </div>
+ <div class="demo rv">
+  <h3>Try it: PayPulse in 10 seconds</h3>
+  <p>A simplified replay of how my payment service handles money and duplicates.</p>
+  <div class="pipe" id="pipe"><span class="node">API Gateway</span><span class="node">Redis idempotency</span><span class="node">Payment</span><span class="node">Kafka</span><span class="node">Ledger</span><span class="node">Notify</span></div>
+  <table class="led"><thead><tr><th>Entry</th><th>Debit</th><th>Credit</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><th>Total</th><th id="td">0</th><th id="tc">0</th></tr></tfoot></table>
+  <div class="msg" id="msg">Key idem-7f3a ready. Send a payment.</div>
+  <div class="cta" style="margin:0"><button class="btn p" id="send">Send ₹2,500</button><button class="btn" id="dup">Replay same request</button></div>
+ </div>
+</section>
+
+<div class="mq" aria-hidden="true"><div>
+<span>Java 17<b>◆</b>Spring Boot<b>◆</b>Kafka<b>◆</b>Redis<b>◆</b>PostgreSQL<b>◆</b>AWS<b>◆</b>Docker<b>◆</b>Microservices<b>◆</b>PL/SQL<b>◆</b>React<b>◆</b></span><span>Java 17<b>◆</b>Spring Boot<b>◆</b>Kafka<b>◆</b>Redis<b>◆</b>PostgreSQL<b>◆</b>AWS<b>◆</b>Docker<b>◆</b>Microservices<b>◆</b>PL/SQL<b>◆</b>React<b>◆</b></span></div></div>
+
+<section id="proof">
+ <span class="k rv">Why a team would want me</span>
+ <h2 class="rv">Three things I can point to</h2>
+ <p class="sub rv">Short version for a busy screen: real production ownership, a system I designed myself, and cloud credentials that back it up.</p>
+ <div class="why">
+  <div class="card rv"><span class="n">01</span><h3>I own production money flows</h3><p>At KRA I handle five modules (Bank Collections, Payments, Registration, Refunds, Workflow) and do the root-cause analysis when something looks wrong in a payment, collection or refund.</p></div>
+  <div class="card rv"><span class="n">02</span><h3>I design for correctness</h3><p>PayPulse uses a double-entry ledger, ACID transactions, and idempotency via Redis keys plus database unique constraints, so a retry never charges twice.</p></div>
+  <div class="card rv"><span class="n">03</span><h3>I ship and verify</h3><p>Services are containerised with Docker Compose, and I loaded 250,000+ synthetic transactions to benchmark indexing and reconciliation. AWS Solutions Architect certified.</p></div>
+ </div>
+ <div class="reel rv" id="reelbox" style="margin-top:34px" aria-label="Animated highlights">
+  <div class="scene on"><b>5</b><p>production financial modules at KRA</p></div>
+  <div class="scene"><b>6</b><p>microservices in PayPulse</p></div>
+  <div class="scene"><b>250K+</b><p>synthetic transactions used for benchmarks</p></div>
+  <div class="scene"><b>2×</b><p>AWS certifications</p></div>
+  <div class="dots"><i class="on"></i><i></i><i></i><i></i></div>
+ </div>
+</section>
+
+<section id="work">
+ <span class="k rv">Projects</span><h2 class="rv">Things I built</h2>
+ <div class="why" style="margin-top:28px">
+  <article class="card rv"><h3>PayPulse: payments &amp; ledger</h3><p>Event-driven platform: API Gateway, Payment, Ledger, Refund and Notification services plus a React dashboard.</p>
+   <ul><li>Double-entry DEBIT/CREDIT ledger in PostgreSQL</li><li>Duplicate protection with Redis and unique constraints</li><li>Refund orchestration; live alerts via Kafka and WebSockets</li></ul>
+   <div class="chips"><span>Java 17</span><span>Spring Boot</span><span>Kafka</span><span>Redis</span><span>PostgreSQL</span><span>React</span><span>Docker Compose</span></div></article>
+  <article class="card rv"><h3>Serverless finance tracker</h3><p>Personal finance and investment tracker on AWS.</p>
+   <ul><li>Lambda, S3 and DynamoDB for storage and queries</li><li>API Gateway endpoints, SNS alerts, CloudWatch logs</li></ul>
+   <div class="chips"><span>Lambda</span><span>API Gateway</span><span>DynamoDB</span><span>SNS</span><span>Python</span></div></article>
+  <article class="card rv"><h3>Diabetic retinopathy detection</h3><p>Deep learning classifier for retinal scans.</p>
+   <ul><li>TensorFlow transfer learning with augmentation</li><li>80% validation accuracy; publication pending</li></ul>
+   <div class="chips"><span>Python</span><span>TensorFlow</span><span>Computer vision</span></div></article>
+ </div>
+</section>
+
+<section id="exp">
+ <span class="k rv">Experience</span><h2 class="rv">Tata Consultancy Services</h2>
+ <div class="tl rv" style="margin-top:28px">
+  <h3 style="margin:0">Software Developer · Kenya Revenue Authority project</h3>
+  <p class="mono" style="color:var(--a);margin:4px 0 14px;font-size:13px">Dec 2025 – Present · Gandhinagar</p>
+  <ul><li><b>Built</b> REST services for five core financial modules in Java, Spring Boot, JPA, Hibernate and JSP.</li>
+  <li><b>Optimised</b> SQL and PL/SQL queries, joins and schemas for high-volume tax transactions.</li>
+  <li><b>Owned</b> production debugging and RCA across payment lifecycles, collections and refund approvals.</li>
+  <li><b>Automated</b> data validation and log checks with Python and AI-assisted workflows.</li></ul>
+ </div>
+</section>
+
+<section id="skills">
+ <span class="k rv">Toolbox</span><h2 class="rv">Skills</h2>
+ <div class="why" style="margin-top:28px">
+  <div class="card rv"><h3>Backend</h3><div class="chips"><span>Java</span><span>Spring Boot</span><span>Spring MVC</span><span>JPA</span><span>Hibernate</span><span>REST</span><span>Microservices</span><span>JUnit</span></div></div>
+  <div class="card rv"><h3>Data &amp; messaging</h3><div class="chips"><span>PostgreSQL</span><span>SQL</span><span>PL/SQL</span><span>DynamoDB</span><span>Redis</span><span>Kafka</span><span>ACID</span><span>Idempotency</span></div></div>
+  <div class="card rv"><h3>Cloud &amp; DevOps</h3><div class="chips"><span>EC2</span><span>Lambda</span><span>API Gateway</span><span>S3</span><span>SNS</span><span>CloudWatch</span><span>Docker</span><span>GitHub Actions</span></div></div>
+  <div class="card rv"><h3>AI &amp; extras</h3><div class="chips"><span>Python</span><span>n8n</span><span>Agentic AI workflows</span><span>TensorFlow</span><span>React</span><span>WebSockets</span></div></div>
+ </div>
+ <p class="rv mono" style="margin-top:26px;color:var(--mut);font-size:13px">AWS Solutions Architect – Associate (Jan 2024) · AWS Cloud Practitioner (Dec 2023)</p>
+</section>
+
+<footer>
+ <h2 class="rv">If your team handles money, let’s talk.</h2>
+ <p class="rv">Open to Java backend, fintech and AI-focused roles.</p>
+ <div class="cta rv" style="justify-content:center"><a class="btn p" href="mailto:agrawalsanket2003@gmail.com">agrawalsanket2003@gmail.com</a><a class="btn" href="https://www.linkedin.com/in/sanket16" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/starrix16" target="_blank" rel="noopener">GitHub</a></div>
+ <p style="margin-top:40px;font-size:13px">© 2026 Sanket Agrawal · Gandhinagar / Indore, India</p>
+</footer>
+
+<script>
+(function(){
+ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.1});
+ document.querySelectorAll('.rv').forEach(function(el,i){el.style.transitionDelay=(i%4)*70+'ms';io.observe(el)});
+ var p=document.getElementById('prog');
+ addEventListener('scroll',function(){var h=document.documentElement;p.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+ var sc=document.querySelectorAll('.scene'),dt=document.querySelectorAll('.dots i'),n=0,box=document.getElementById('reelbox'),paused=false;
+ function show(k){sc.forEach(function(s,i){s.classList.toggle('on',i===k)});dt.forEach(function(d,i){d.classList.remove('on');if(i===k){void d.offsetWidth;d.classList.add('on')}})}
+ box.addEventListener('mouseenter',function(){paused=true});box.addEventListener('mouseleave',function(){paused=false});
+ setInterval(function(){if(paused)return;n=(n+1)%sc.length;show(n)},3200);
+ var nodes=document.querySelectorAll('.node'),rows=document.getElementById('rows'),msg=document.getElementById('msg'),td=document.getElementById('td'),tc=document.getElementById('tc'),sent=false,busy=false,tot=0;
+ function reset(){nodes.forEach(function(x){x.className='node'})}
+ function step(i,end,cb){if(i>end){busy=false;if(cb)cb();return}nodes[i].classList.add('on');setTimeout(function(){step(i+1,end,cb)},380)}
+ document.getElementById('send').onclick=function(){
+  if(busy||sent)return;busy=true;reset();msg.textContent='Checking idempotency key, then posting to ledger…';
+  step(0,5,function(){sent=true;tot=2500;
+   rows.innerHTML='<tr class="new"><td>Customer wallet</td><td>2,500</td><td>–</td></tr><tr class="new"><td>Merchant account</td><td>–</td><td>2,500</td></tr>';
+   td.textContent=tc.textContent='2,500';msg.textContent='✓ Posted. Debits equal credits. Key idem-7f3a is now stored.'})};
+ document.getElementById('dup').onclick=function(){
+  if(busy)return;if(!sent){msg.textContent='Send the payment first, then replay it.';return}
+  busy=true;reset();nodes[0].classList.add('on');setTimeout(function(){nodes[1].classList.add('bad');msg.textContent='✗ 409 duplicate blocked at Redis. Nothing reached the ledger, totals unchanged.';busy=false},420)};
+})();
+</script>
+</body></html>
