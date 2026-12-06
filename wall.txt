@@ -1,0 +1,354 @@
+package com.paypulse.ledger;
+import com.paypulse.ledger.domain.TransactionType;
+import com.paypulse.ledger.dto.ReconciliationSummary;
+import com.paypulse.ledger.dto.SettlementRequest;
+import com.paypulse.ledger.dto.SettlementResponse;
+import com.paypulse.ledger.service.LedgerService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import static org.assertj.core.api.Assertions.assertThat;
+/**
+ * End-to-end double-entry proof against a real PostgreSQL instance.
+ *
+ * <p>This test runs the actual Flyway migrations, JPA mappings, SQL queries,
+ * optimistic-lock retry loop, and paired ledger inserts. H2 cannot prove this:
+ * the schema relies on JSONB, partial indexes, a BRIN index, and PostgreSQL
+ * {@code NUMERIC} semantics.</p>
+ *
+ * <p>It is skipped automatically when Docker is not available, so a plain
+ * {@code mvn test} still works on a machine without a container runtime. Run it
+ * explicitly with {@code -Dtest=LedgerDoubleEntryIT test} when Docker is up.</p>
+ */
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(
+        webEnvironment = SpringBootTest.WebEnvironment.NONE,
+        properties = {
+                "spring.kafka.listener.auto-startup=false",
+                "management.health.kafka.enabled=false",
+                "spring.jpa.hibernate.ddl-auto=validate"
+        })
+class LedgerDoubleEntryIT {
+    @Container
+    static final PostgreSQLContainer<?> POSTGRES =
+            new PostgreSQLContainer<>("postgres:15-alpine")
+                    .withDatabaseName("paypulse")
+                    .withUsername("paypulse")
+                    .withPassword("paypulse_it_secret");
+    @DynamicPropertySource
+    static void datasourceProperties(DynamicPropertyRegistry registry) {
+        registry.add("spring.datasource.url", POSTGRES::getJdbcUrl);
+        registry.add("spring.datasource.username", POSTGRES::getUsername);
+        registry.add("spring.datasource.password", POSTGRES::getPassword);
+    }
+    private static final String SOURCE_ACCOUNT = "PP000000009001";
+    private static final String DESTINATION_ACCOUNT = "PP000000009002";
+    private static final int TRANSACTION_COUNT = 12;
+    @Autowired
+    private LedgerService ledgerService;
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
+    @BeforeEach
+    void cleanDatabase() {
+        jdbcTemplate.execute("""
+                TRUNCATE TABLE ledger_entries, audit_logs, transactions,
+                               merchants, accounts, users
+                RESTART IDENTITY CASCADE
+                """);
+package com.paypulse.payment.risk;
+import org.junit.jupiter.api.Test;
+import java.math.BigDecimal;
+import java.util.Map;
+import static org.assertj.core.api.Assertions.assertThat;
+/**
+ * Unit tests for the deterministic risk scorer.
+ *
+ * <p>These tests deliberately assert the public decision, the score, and the
+ * stable reason codes rather than private rule outputs. If a threshold changes,
+ * these tests make the policy change visible in review.</p>
+ */
+class RiskEngineTest {
+    private final RiskEngine engine = new RiskEngine();
+    @Test
+    void allowsLowRiskPaymentWithNoReasons() {
+        RiskContext context = new RiskContext(
+                new BigDecimal("120.00"),
+                "USD",
+                1,
+                false,
+                "US",
+                "US",
+                14,
+                Map.of());
+        RiskDecision decision = engine.evaluate(context);
+        assertThat(decision).isInstanceOf(RiskDecision.Allow.class);
+        assertThat(decision.score()).isZero();
+        assertThat(decision.reasons()).isEmpty();
+    }
+    @Test
+    void reviewsWhenIndependentSignalsAccumulate() {
+        RiskContext context = new RiskContext(
+                new BigDecimal("600.00"),   // 1 point for amount
+                "USD",
+                10,                         // 25 points, capped
+                true,                       // 20 points
+                "GB",                       // 15 points
+                "US",
+                2,                          // 8 points
+                Map.of("newDevice", true)); // 7 points
+        RiskDecision decision = engine.evaluate(context);
+        assertThat(decision).isInstanceOf(RiskDecision.Review.class);
+        assertThat(decision.score()).isEqualTo(76);
+        assertThat(decision.reasons())
+                .contains("velocity", "high_risk_mcc", "geo_mismatch",
+                        "night_activity", "new_device");
+    }
+    @Test
+    void blocksAndClampsScoreAtNinetyNine() {
+        RiskContext context = new RiskContext(
+                new BigDecimal("20000.00"), // 30 points, capped
+                "USD",
+                10,                         // 25 points
+                true,                       // 20 points
+                "RU",                       // 15 points
+                "US",
+                1,                          // 8 points
+                Map.of("newDevice", true)); // 7 points
+        // 30 + 25 + 20 + 15 + 8 + 7 = 105, clamped to 99.
+        RiskDecision decision = engine.evaluate(context);
+        assertThat(decision).isInstanceOf(RiskDecision.Block.class);
+        assertThat(decision.score()).isEqualTo(99);
+        assertThat(decision.reasons()).contains("large_amount", "round_amount");
+    }
+import { Client } from '@stomp/stompjs';
+import SockJS from 'sockjs-client/dist/sockjs';
+/**
+ * STOMP-over-SockJS client.
+ *
+ * The token travels in the CONNECT frame, not the URL. Query-string tokens leak
+ * into proxy logs, browser history, and referrer headers; the STOMP frame is
+ * the correct place for a credential.
+ *
+ * `reconnectDelay` gives the UI automatic recovery. The caller is notified of
+ * every state transition so the header can show live/reconnecting/offline
+ * instead of silently presenting stale data as live.
+ */
+const rawUrl = import.meta.env.VITE_WS_URL;
+const WS_URL = rawUrl === undefined
+  ? 'http://localhost:8080/ws'
+  : String(rawUrl).replace(/\/$/, '');
+const MAX_BACKOFF_MS = 30_000;
+export function connectNotificationStream({ token, onEvent, onState }) {
+  let closedByCaller = false;
+  let attempt = 0;
+  const client = new Client({
+    webSocketFactory: () => new SockJS(WS_URL),
+    connectHeaders: token ? { Authorization: `Bearer ${token}` } : {},
+    reconnectDelay: 1_000,
+    heartbeatIncoming: 10_000,
+    heartbeatOutgoing: 10_000,
+    debug: () => {},
+    beforeConnect: () => {
+      // Exponential backoff capped at 30s. STOMP's reconnectDelay is a fixed
+      // value, so the delay is updated before each reconnect attempt.
+      const delay = Math.min(MAX_BACKOFF_MS, 1_000 * 2 ** Math.min(attempt, 5));
+      client.reconnectDelay = delay;
+      attempt += 1;
+      if (!closedByCaller) {
+        onState?.('connecting');
+      }
+    },
+    onConnect: () => {
+      attempt = 0;
+      client.reconnectDelay = 1_000;
+      onState?.('live');
+      client.subscribe('/topic/transactions', (message) => {
+        try {
+          onEvent?.(JSON.parse(message.body));
+        } catch (error) {
+          console.error('Ignoring malformed notification frame', error);
+        }
+      });
+    },
+    onDisconnect: () => {
+      if (!closedByCaller) {
+        onState?.('offline');
+      }
+    },
+    onWebSocketClose: () => {
+      if (!closedByCaller) {
+        onState?.('reconnecting');
+      }
+    },
+    onStompError: (frame) => {
+      console.error('STOMP broker error', frame.headers?.message, frame.body);
+      onState?.('error');
+    },
+    onWebSocketError: (event) => {
+      console.warn('WebSocket error', event);
+    },
+  });
+  client.activate();
+  return () => {
+    closedByCaller = true;
+    client.deactivate();
+  };
+import {
+  CheckCircle2,
+  CircleDashed,
+  Loader2,
+  MinusCircle,
+  XCircle,
+} from 'lucide-react';
+import { classNames, formatDateTime } from '../lib/format';
+/**
+ * Visual log of the refund saga.
+ *
+ * The step log is the diagnosis. A bare "refund failed" tells an operator
+ * nothing; seeing that validation passed, the ledger posting succeeded, and the
+ * post-condition check failed tells them exactly where to look. That is why the
+ * refund API returns this structure even on a 422.
+ */
+const STEP_META = {
+  COMPLETED: {
+    icon: CheckCircle2,
+    ring: 'border-mint/30 bg-mint/10 text-mint',
+    label: 'text-mint-soft',
+  },
+  FAILED: {
+    icon: XCircle,
+    ring: 'border-rose/30 bg-rose/10 text-rose',
+    label: 'text-rose-soft',
+  },
+  RUNNING: {
+    icon: Loader2,
+    ring: 'border-amber/30 bg-amber/10 text-amber',
+    label: 'text-amber-soft',
+    spin: true,
+  },
+  SKIPPED: {
+    icon: MinusCircle,
+    ring: 'border-white/10 bg-white/[0.03] text-slate-500',
+    label: 'text-slate-500',
+  },
+};
+const STEP_LABELS = {
+  VALIDATE_ORIGINAL: 'Validate original',
+  REVERSE_LEDGER: 'Reverse ledger',
+  VERIFY_CREDIT: 'Verify credit',
+  EMIT_EVENT: 'Emit event',
+  COMPENSATE_LEDGER: 'Compensate ledger',
+};
+function humanizeStep(name) {
+  if (!name) {
+    return 'Step';
+  }
+  return STEP_LABELS[name] ?? name.replaceAll('_', ' ').toLowerCase();
+}
+function formatDetail(value) {
+  if (value === null || value === undefined) {
+    return '—';
+  }
+  if (typeof value === 'object') {
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return String(value);
+    }
+  }
+  return String(value);
+}
+export default function SagaTimeline({ steps = [], compact = false }) {
+  if (!Array.isArray(steps) || steps.length === 0) {
+    return (
+      <div className="rounded-xl border border-dashed border-white/[0.08] px-4 py-6 text-center text-xs text-slate-600">
+        <CircleDashed size={18} className="mx-auto mb-2 text-slate-700" />
+        No saga steps recorded yet.
+      </div>
+    );
+  }
+import { useCallback, useEffect, useState } from 'react';
+import { getRecentNotifications } from '../lib/api';
+import { connectNotificationStream } from '../lib/websocket';
+const MAX_EVENTS = 60;
+/**
+ * Live notification feed with snapshot recovery.
+ *
+ * The socket is an optimization. On mount and after every reconnect the hook
+ * fetches `/notifications/recent` and merges it with the live stream. Dedupe is
+ * by `eventId`; the merge is bounded to 60 rows so a long-lived dashboard does
+ * not grow without limit.
+ */
+export function useLiveNotifications(token) {
+  const [events, setEvents] = useState([]);
+  const [connection, setConnection] = useState('connecting');
+  const [lastEventAt, setLastEventAt] = useState(null);
+  const merge = useCallback((incoming) => {
+    if (!Array.isArray(incoming) || incoming.length === 0) {
+      return;
+    }
+    setEvents((previous) => {
+      const byId = new Map(previous.map((event) => [event.eventId, event]));
+      let changed = false;
+      for (const event of incoming) {
+        if (!event?.eventId || byId.has(event.eventId)) {
+          continue;
+        }
+        byId.set(event.eventId, event);
+        changed = true;
+      }
+      if (!changed) {
+        return previous;
+      }
+      return [...byId.values()]
+        .sort((a, b) => new Date(b.occurredAt ?? 0) - new Date(a.occurredAt ?? 0))
+        .slice(0, MAX_EVENTS);
+    });
+  }, []);
+  const loadSnapshot = useCallback(async (signal) => {
+    try {
+      const result = await getRecentNotifications(MAX_EVENTS, signal);
+      merge(result.data);
+    } catch (error) {
+      if (error?.name !== 'AbortError') {
+        console.warn('Unable to load notification snapshot', error.message);
+      }
+    }
+  }, [merge]);
+  useEffect(() => {
+    if (!token) {
+      setEvents([]);
+      setConnection('offline');
+      return undefined;
+    }
+    const controller = new AbortController();
+    setEvents([]);
+    setConnection('connecting');
+    loadSnapshot(controller.signal);
+    const disconnect = connectNotificationStream({
+      token,
+      onEvent: (event) => {
+        merge([event]);
+        setLastEventAt(event.occurredAt ?? new Date().toISOString());
+      },
+      onState: (state) => {
+        setConnection(state);
+        if (state === 'live') {
+          // Fill any gap created while the socket was down.
+          loadSnapshot();
+        }
+      },
+    });

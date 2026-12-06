@@ -1,0 +1,129 @@
+{
+  "identity": {
+    "name": "Sanket Agrawal",
+    "barTitle": "SANKET AGRAWAL",
+    "terminalUser": "sanket",
+    "domain": "starrix16.github.io",
+    "tagline": "java backend, cloud, automation.",
+    "github": "starrix16",
+    "storagePrefix": "sanket"
+  },
+  "about": {
+    "bio": "Java backend engineer building reliable services with Spring Boot, Kafka, Redis, PostgreSQL and AWS. One year on the Kenya Revenue Authority tax platform at TCS, plus my own microservice, serverless and AI projects.",
+    "extra": "Gandhinagar / Indore, India · Open to backend, cloud and AI roles"
+  },
+  "links": [
+    {
+      "label": "Email",
+      "url": "mailto:agrawalsanket2003@gmail.com"
+    },
+    {
+      "label": "GitHub",
+      "url": "https://github.com/starrix16"
+    },
+    {
+      "label": "LinkedIn",
+      "url": "https://www.linkedin.com/in/sanket16"
+    }
+  ],
+  "work": [
+    {
+      "when": "12/2025 – present",
+      "title": "Software Developer",
+      "org": "Tata Consultancy Services",
+      "where": "Gandhinagar · Kenya Revenue Authority project",
+      "desc": "Built and maintained REST services across five core financial modules (collections, payments, registration, refunds, workflow) in Java, Spring Boot, JPA and Hibernate. Tuned SQL and PL/SQL queries and owned production debugging and root-cause analysis."
+    },
+    {
+      "when": "01/2024",
+      "title": "AWS Certified Solutions Architect – Associate",
+      "org": "Amazon Web Services",
+      "where": "Certification",
+      "desc": "Also AWS Certified Cloud Practitioner (12/2023)."
+    },
+    {
+      "when": "2021 – 2025",
+      "title": "B.Tech, Computer Science & Engineering",
+      "org": "VIT Chennai",
+      "where": "Chennai",
+      "desc": "CGPA 7.14."
+    }
+  ],
+  "projects": [
+    {
+      "name": "PayPulse",
+      "tag": "Microservices · Java",
+      "desc": "Event-driven payment platform: six microservices and a React dashboard, with a double-entry ledger and duplicate-payment protection.",
+      "long": "Six services (API gateway, payment, ledger, refund, notification, React dashboard) built on ACID transactions and a DEBIT/CREDIT ledger in PostgreSQL. Idempotency uses Redis keys plus unique constraints; refunds run as a saga, with live alerts over Kafka and WebSockets. Everything runs in Docker Compose, benchmarked on 250,000+ synthetic transactions.",
+      "githubRepo": "starrix16/paypulse",
+      "shots": [],
+      "stack": [
+        "Java",
+        "Spring Boot",
+        "PostgreSQL",
+        "Redis",
+        "Kafka",
+        "React",
+        "Docker"
+      ],
+      "url": "https://github.com/starrix16/paypulse"
+    },
+    {
+      "name": "Serverless Finance Tracker",
+      "tag": "Cloud · AWS",
+      "desc": "Personal finance and investment tracker on a serverless AWS backend with real-time alerts.",
+      "long": "Lambda, S3 and DynamoDB store and query financial tracking data. API Gateway exposes REST endpoints, SNS sends investment alert notifications and CloudWatch monitors the logs.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "AWS Lambda",
+        "API Gateway",
+        "DynamoDB",
+        "S3",
+        "SNS",
+        "CloudWatch",
+        "Python"
+      ]
+    },
+    {
+      "name": "Retinopathy Detection",
+      "tag": "Deep learning · Python",
+      "desc": "Image classifier that detects diabetic retinopathy from retinal scans, at 80% validation accuracy.",
+      "long": "A TensorFlow transfer-learning pipeline with image augmentation and hyperparameter tuning to improve generalisation. Research publication pending.",
+      "githubRepo": "",
+      "shots": [],
+      "stack": [
+        "Python",
+        "TensorFlow",
+        "Transfer learning"
+      ]
+    },
+    {
+      "name": "This site",
+      "tag": "Portfolio · JavaScript",
+      "desc": "The portfolio you are looking at, hosted on GitHub Pages.",
+      "long": "A static Neovim-style portfolio with a code-wall intro, an editor view and eight themes.",
+      "githubRepo": "starrix16/starrix16.github.io",
+      "more": true,
+      "shots": [],
+      "stack": [
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "url": "https://github.com/starrix16/starrix16.github.io"
+    }
+  ],
+  "talks": [],
+  "wallRepos": [],
+  "siteStack": [
+    {
+      "name": "Vanilla JS",
+      "via": "zero-build frontend"
+    },
+    {
+      "name": "Canvas 2D",
+      "via": "intro + contribution ink"
+    }
+  ]
+}
