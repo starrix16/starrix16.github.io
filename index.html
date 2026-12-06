@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Sanket Agrawal — Java Backend Engineer · Payments &amp; Fintech</title>
-<meta name="description" content="Java backend engineer (Spring Boot, Kafka, Redis, PostgreSQL, AWS) building payment and tax systems. Open to roles.">
+<title>Sanket Agrawal — Java Backend Engineer · Cloud &amp; AI Automation</title>
+<meta name="description" content="Java backend engineer (Spring Boot, Kafka, Redis, PostgreSQL, AWS) building reliable, scalable services on AWS, with Python and AI automation. Open to roles.">
 <style>
 :root{--bg:#090d18;--fg:#eaeefa;--mut:#93a0bd;--card:#111a2e;--line:#22304d;--a:#6ee7b7;--b:#60a5fa;--c:#a78bfa;--r:#fb7185;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 @media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f5f7fc;--fg:#0f1830;--mut:#52607e;--card:#fff;--line:#d9e1f0;--a:#047857;--b:#2563eb;--c:#7c3aed;--r:#e11d48;color-scheme:light}}
@@ -93,13 +93,13 @@ footer h2{color:var(--fg)}
 
 <section class="hero" id="top">
  <div>
-  <span class="pill rv"><i></i>Open to Java backend &amp; AI roles</span>
-  <h1 class="rv">Backend engineer for systems where <span>every rupee must balance.</span></h1>
-  <p class="lead rv">I work on live government tax and payment systems at TCS (Kenya Revenue Authority), and I built my own event-driven payments platform to go deeper. Java, Spring Boot, Kafka, Redis, PostgreSQL, AWS.</p>
+  <span class="pill rv"><i></i>Open to backend, cloud &amp; AI roles</span>
+  <h1 class="rv">Backend engineer who builds <span>reliable systems</span> and automates the rest.</h1>
+  <p class="lead rv">I ship and debug production services at TCS for a national tax authority (Kenya Revenue Authority), and I build my own microservice, serverless and AI-automation projects on the side. Java, Spring Boot, Kafka, Redis, PostgreSQL, AWS, Python.</p>
   <div class="scan rv">
    <div><small>Role</small>Java Backend Engineer</div>
    <div><small>Experience</small>1 yr enterprise (TCS)</div>
-   <div><small>Domain</small>Payments · Tax · Ledgers</div>
+   <div><small>Strengths</small>APIs · Microservices · Cloud</div>
    <div><small>Certified</small>AWS Solutions Architect</div>
    <div><small>Location</small>Gandhinagar / Indore, India</div>
    <div><small>Education</small>B.Tech CSE, VIT Chennai</div>
@@ -107,12 +107,12 @@ footer h2{color:var(--fg)}
   <div class="cta rv"><a class="btn p" href="mailto:agrawalsanket2003@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/sanket16" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/starrix16" target="_blank" rel="noopener">GitHub</a></div>
  </div>
  <div class="demo rv">
-  <h3>Try it: PayPulse in 10 seconds</h3>
-  <p>A simplified replay of how my payment service handles money and duplicates.</p>
-  <div class="pipe" id="pipe"><span class="node">API Gateway</span><span class="node">Redis idempotency</span><span class="node">Payment</span><span class="node">Kafka</span><span class="node">Ledger</span><span class="node">Notify</span></div>
-  <table class="led"><thead><tr><th>Entry</th><th>Debit</th><th>Credit</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><th>Total</th><th id="td">0</th><th id="tc">0</th></tr></tfoot></table>
-  <div class="msg" id="msg">Key idem-7f3a ready. Send a payment.</div>
-  <div class="cta" style="margin:0"><button class="btn p" id="send">Send ₹2,500</button><button class="btn" id="dup">Replay same request</button></div>
+  <h3>Try it: a retry-safe API</h3>
+  <p>Simplified replay of how my services stop a repeated request from doing the work twice.</p>
+  <div class="pipe" id="pipe"><span class="node">API Gateway</span><span class="node">Redis key check</span><span class="node">Service</span><span class="node">PostgreSQL</span><span class="node">Kafka event</span><span class="node">Notify</span></div>
+  <table class="led"><thead><tr><th>Record</th><th>Status</th></tr></thead><tbody id="rows"></tbody><tfoot><tr><th>Records created</th><th id="tc">0</th></tr></tfoot></table>
+  <div class="msg" id="msg">Request key req-7f3a is ready. Send it.</div>
+  <div class="cta" style="margin:0"><button class="btn p" id="send">Send request</button><button class="btn" id="dup">Retry same request</button></div>
  </div>
 </section>
 
@@ -121,15 +121,15 @@ footer h2{color:var(--fg)}
 
 <section id="proof">
  <span class="k rv">Why a team would want me</span>
- <h2 class="rv">Three things I can point to</h2>
- <p class="sub rv">Short version for a busy screen: real production ownership, a system I designed myself, and cloud credentials that back it up.</p>
+ <h2 class="rv">Three things I bring to a team</h2>
+ <p class="sub rv">Short version for a busy screen: real production ownership, systems I designed myself, and cloud and automation skills that back it up.</p>
  <div class="why">
-  <div class="card rv"><span class="n">01</span><h3>I own production money flows</h3><p>At KRA I handle five modules (Bank Collections, Payments, Registration, Refunds, Workflow) and do the root-cause analysis when something looks wrong in a payment, collection or refund.</p></div>
-  <div class="card rv"><span class="n">02</span><h3>I design for correctness</h3><p>PayPulse uses a double-entry ledger, ACID transactions, and idempotency via Redis keys plus database unique constraints, so a retry never charges twice.</p></div>
-  <div class="card rv"><span class="n">03</span><h3>I ship and verify</h3><p>Services are containerised with Docker Compose, and I loaded 250,000+ synthetic transactions to benchmark indexing and reconciliation. AWS Solutions Architect certified.</p></div>
+  <div class="card rv"><span class="n">01</span><h3>I own production systems</h3><p>At KRA, a national tax platform, I maintain five backend modules (collections, payments, registration, refunds, workflow) and run root-cause analysis when something breaks in production.</p></div>
+  <div class="card rv"><span class="n">02</span><h3>I design for reliability</h3><p>In my own microservices project I used ACID transactions, Kafka events, and idempotency with Redis keys plus unique constraints, so retries and failures don’t corrupt data.</p></div>
+  <div class="card rv"><span class="n">03</span><h3>I use cloud and automation</h3><p>AWS Solutions Architect certified, with a serverless AWS project, Docker Compose setups, and Python and n8n automation that removes repetitive checks. I test at scale: 250,000+ synthetic records.</p></div>
  </div>
  <div class="reel rv" id="reelbox" style="margin-top:34px" aria-label="Animated highlights">
-  <div class="scene on"><b>5</b><p>production financial modules at KRA</p></div>
+  <div class="scene on"><b>5</b><p>production backend modules at KRA</p></div>
   <div class="scene"><b>6</b><p>microservices in PayPulse</p></div>
   <div class="scene"><b>250K+</b><p>synthetic transactions used for benchmarks</p></div>
   <div class="scene"><b>2×</b><p>AWS certifications</p></div>
@@ -140,8 +140,8 @@ footer h2{color:var(--fg)}
 <section id="work">
  <span class="k rv">Projects</span><h2 class="rv">Things I built</h2>
  <div class="why" style="margin-top:28px">
-  <article class="card rv"><h3>PayPulse: payments &amp; ledger</h3><p>Event-driven platform: API Gateway, Payment, Ledger, Refund and Notification services plus a React dashboard.</p>
-   <ul><li>Double-entry DEBIT/CREDIT ledger in PostgreSQL</li><li>Duplicate protection with Redis and unique constraints</li><li>Refund orchestration; live alerts via Kafka and WebSockets</li></ul>
+  <article class="card rv"><h3>PayPulse: event-driven microservices</h3><p>Six-service platform (gateway, payment, ledger, refund, notification, React dashboard), using payments as a demanding real-world example.</p>
+   <ul><li>ACID transactions and a double-entry ledger in PostgreSQL</li><li>Duplicate-request protection with Redis and unique constraints</li><li>Kafka events and WebSocket live alerts; indexing benchmarked on 250,000+ records</li></ul>
    <div class="chips"><span>Java 17</span><span>Spring Boot</span><span>Kafka</span><span>Redis</span><span>PostgreSQL</span><span>React</span><span>Docker Compose</span></div></article>
   <article class="card rv"><h3>Serverless finance tracker</h3><p>Personal finance and investment tracker on AWS.</p>
    <ul><li>Lambda, S3 and DynamoDB for storage and queries</li><li>API Gateway endpoints, SNS alerts, CloudWatch logs</li></ul>
@@ -157,9 +157,9 @@ footer h2{color:var(--fg)}
  <div class="tl rv" style="margin-top:28px">
   <h3 style="margin:0">Software Developer · Kenya Revenue Authority project</h3>
   <p class="mono" style="color:var(--a);margin:4px 0 14px;font-size:13px">Dec 2025 – Present · Gandhinagar</p>
-  <ul><li><b>Built</b> REST services for five core financial modules in Java, Spring Boot, JPA, Hibernate and JSP.</li>
-  <li><b>Optimised</b> SQL and PL/SQL queries, joins and schemas for high-volume tax transactions.</li>
-  <li><b>Owned</b> production debugging and RCA across payment lifecycles, collections and refund approvals.</li>
+  <ul><li><b>Built</b> REST services for five core modules in Java, Spring Boot, JPA, Hibernate and JSP.</li>
+  <li><b>Optimised</b> SQL and PL/SQL queries, joins and schemas for high-volume transactions.</li>
+  <li><b>Owned</b> production debugging and RCA across multi-step workflows in Agile delivery.</li>
   <li><b>Automated</b> data validation and log checks with Python and AI-assisted workflows.</li></ul>
  </div>
 </section>
@@ -176,8 +176,8 @@ footer h2{color:var(--fg)}
 </section>
 
 <footer>
- <h2 class="rv">If your team handles money, let’s talk.</h2>
- <p class="rv">Open to Java backend, fintech and AI-focused roles.</p>
+ <h2 class="rv">Building something that has to work? Let’s talk.</h2>
+ <p class="rv">Open to Java backend, cloud, platform and AI-focused roles.</p>
  <div class="cta rv" style="justify-content:center"><a class="btn p" href="mailto:agrawalsanket2003@gmail.com">agrawalsanket2003@gmail.com</a><a class="btn" href="https://www.linkedin.com/in/sanket16" target="_blank" rel="noopener">LinkedIn</a><a class="btn" href="https://github.com/starrix16" target="_blank" rel="noopener">GitHub</a></div>
  <p style="margin-top:40px;font-size:13px">© 2026 Sanket Agrawal · Gandhinagar / Indore, India</p>
 </footer>
@@ -192,17 +192,15 @@ footer h2{color:var(--fg)}
  function show(k){sc.forEach(function(s,i){s.classList.toggle('on',i===k)});dt.forEach(function(d,i){d.classList.remove('on');if(i===k){void d.offsetWidth;d.classList.add('on')}})}
  box.addEventListener('mouseenter',function(){paused=true});box.addEventListener('mouseleave',function(){paused=false});
  setInterval(function(){if(paused)return;n=(n+1)%sc.length;show(n)},3200);
- var nodes=document.querySelectorAll('.node'),rows=document.getElementById('rows'),msg=document.getElementById('msg'),td=document.getElementById('td'),tc=document.getElementById('tc'),sent=false,busy=false,tot=0;
+ var nodes=document.querySelectorAll('.node'),rows=document.getElementById('rows'),msg=document.getElementById('msg'),tc=document.getElementById('tc'),sent=false,busy=false;
  function reset(){nodes.forEach(function(x){x.className='node'})}
  function step(i,end,cb){if(i>end){busy=false;if(cb)cb();return}nodes[i].classList.add('on');setTimeout(function(){step(i+1,end,cb)},380)}
  document.getElementById('send').onclick=function(){
-  if(busy||sent)return;busy=true;reset();msg.textContent='Checking idempotency key, then posting to ledger…';
-  step(0,5,function(){sent=true;tot=2500;
-   rows.innerHTML='<tr class="new"><td>Customer wallet</td><td>2,500</td><td>–</td></tr><tr class="new"><td>Merchant account</td><td>–</td><td>2,500</td></tr>';
-   td.textContent=tc.textContent='2,500';msg.textContent='✓ Posted. Debits equal credits. Key idem-7f3a is now stored.'})};
+  if(busy||sent)return;busy=true;reset();msg.textContent='Checking the key, saving, publishing the event…';
+  step(0,5,function(){sent=true;rows.innerHTML='<tr class="new"><td>Order #1001</td><td>created</td></tr>';tc.textContent='1';msg.textContent='✓ Done. Key req-7f3a is stored so a retry is safe.'})};
  document.getElementById('dup').onclick=function(){
-  if(busy)return;if(!sent){msg.textContent='Send the payment first, then replay it.';return}
-  busy=true;reset();nodes[0].classList.add('on');setTimeout(function(){nodes[1].classList.add('bad');msg.textContent='✗ 409 duplicate blocked at Redis. Nothing reached the ledger, totals unchanged.';busy=false},420)};
+  if(busy)return;if(!sent){msg.textContent='Send the request first, then retry it.';return}
+  busy=true;reset();nodes[0].classList.add('on');setTimeout(function(){nodes[1].classList.add('bad');msg.textContent='✗ 409 duplicate stopped at Redis. No second record, nothing re-published.';busy=false},420)};
 })();
 </script>
 </body></html>
