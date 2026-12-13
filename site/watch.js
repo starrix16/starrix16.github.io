@@ -141,16 +141,44 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   dj.setAttribute("aria-hidden", "true");
   dj.tabIndex = -1;
   eyeHost.appendChild(dj);
+  const open = document.createElement("button");
+  open.type = "button";
+  open.className = "dojutsu-open";
+  open.setAttribute("aria-label", "Open the dojutsu viewer");
+  eyeHost.appendChild(open);
+  let big = null;
+  function closeBig() { if (big) { big.remove(); big = null; } }
+  function openBig() {
+    if (big) return;
+    playSfx();
+    big = document.createElement("div");
+    big.className = "dojutsu-big";
+    big.innerHTML = '<iframe src="dojutsu-full.html" title="Dojutsu viewer"></iframe><button type="button" aria-label="Close">esc ✕</button>';
+    big.querySelector("button").addEventListener("click", closeBig);
+    document.body.appendChild(big);
+  }
+  open.addEventListener("click", openBig);
+  window.addEventListener("message", (e) => { if (e.data && e.data.t === "dj-close") closeBig(); });
+  window.addEventListener("keydown", (e) => { if (e.key === "Escape") closeBig(); });
   function syncDojutsu() {
     const o = eye.openNow;
+    if (o > 0.15 && !wasOpen) { wasOpen = true; playSfx(); } else if (o < 0.02) wasOpen = false;
     dj.style.opacity = o > 0.02 ? String(Math.min(1, o * 1.4)) : "0";
-    dj.style.pointerEvents = o > 0.6 ? "auto" : "none";
+    open.style.pointerEvents = o > 0.6 ? "auto" : "none";
   }
   window.addEventListener("pointermove", (e) => {
     const r = eyeHost.getBoundingClientRect();
     const n = Math.min(window.innerWidth, window.innerHeight) * 0.5;
     dj.contentWindow?.postMessage({ t: "gaze", nx: (e.clientX - (r.left + r.width / 2)) / n, ny: (e.clientY - (r.top + r.height / 2)) / n }, "*");
   }, { passive: true });
+  const sprite = (src) => { const im = new Image(); im.src = src; im.onload = wake; return im; };
+  const sprites = { kb: sprite("assets/pixel/keyboard.png"), hand: sprite("assets/pixel/hand.png"), mouse: sprite("assets/pixel/mouse.png") };
+  const ready = (im) => im.complete && im.naturalWidth > 0;
+  const sfx = new Audio("assets/sfx/mangekyou_sharingan.mp3");
+  sfx.volume = 0.55;
+  sfx.preload = "auto";
+  function playSfx() { try { sfx.currentTime = 0; sfx.play()?.catch(() => {}); } catch {} }
+  let wasOpen = false;
   const eye = {
     state: "closed",
     lid: spring(0, 0.45, 1),
@@ -499,17 +527,24 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   }
 
   function drawKeyboard(vis, now) {
-    g.font = `${12 * kb.scale}px "Plex Mono", monospace`;
-    g.textAlign = "center";
-    g.textBaseline = "alphabetic";
+    const { keys, pitchX, pitchY } = kb;
+    const bq = keys.get("Backquote"), bs = keys.get("Backspace"), sp = keys.get("Space");
+    const x0 = bq.x - pitchX * 0.62, x1 = bs.x + pitchX * 1.05, y0 = bq.y - pitchY * 0.56, y1 = sp.y + pitchY * 0.56;
+    if (ready(sprites.kb)) {
+      g.save();
+      g.imageSmoothingEnabled = false;
+      g.globalAlpha = 0.92 * vis;
+      g.drawImage(sprites.kb, 0, 36, 482, 156, x0, y0, x1 - x0, y1 - y0);
+      g.restore();
+    }
     for (const [code, key] of kb.keys) {
       const at = kb.glow.get(code);
       const glow = at === undefined ? 0 : clamp(1 - (now - at) / 260, 0, 1);
-      g.fillStyle = `rgba(${glow > 0 ? colors.accent : colors.ink}, ${((0.2 + 0.75 * glow) * vis).toFixed(3)})`;
-      if (key.wide) g.fillRect(Math.round(key.x - key.wide / 2), Math.round(key.y) - (glow > 0 ? 1 : 0), Math.round(key.wide), glow > 0 ? 2 : 1);
-      else g.fillText(kb.labels.get(code) || "", key.x, key.y + 1 + 12 * kb.scale * (EM_TOP - 0.5));
+      if (glow <= 0) continue;
+      const kw = key.wide || pitchX * 0.86;
+      g.fillStyle = `rgba(${colors.accent}, ${(0.6 * glow * vis).toFixed(3)})`;
+      g.fillRect(Math.round(key.x - kw / 2), Math.round(key.y - pitchY * 0.36), Math.round(kw), Math.round(pitchY * 0.72));
     }
-    g.textAlign = "left";
   }
 
   function drawZap({ to, eyes, t }) {
@@ -531,29 +566,30 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   }
 
   function drawHandShape(points, vis, now, tips, label, side) {
-    g.lineWidth = 0.75;
-    g.strokeStyle = `rgba(${colors.ink}, ${(0.4 * vis).toFixed(3)})`;
-    g.beginPath();
-    for (const [a, b] of HAND_LINKS) {
-      g.moveTo(points[a][0], points[a][1]);
-      g.lineTo(points[b][0], points[b][1]);
+    const box = frameBox(points);
+    const bh = box[3] - box[1] + 18;
+    const bw = bh * (268 / 512);
+    const cx = (box[0] + box[2]) / 2;
+    if (ready(sprites.hand)) {
+      g.save();
+      g.imageSmoothingEnabled = false;
+      g.globalAlpha = 0.9 * vis;
+      g.translate(cx, 0);
+      if (side === 0) g.scale(-1, 1);
+      g.drawImage(sprites.hand, -bw / 2, box[1] - 8, bw, bh);
+      g.restore();
     }
-    g.stroke();
     points.forEach(([x, y], k) => {
       const tip = tips && k > 0 && k % 4 === 0 ? tips[k / 4 - 1] : null;
-      const pressing = tip && now < tip.pressUntil;
-      const size = pressing ? 4 : 2;
-      g.fillStyle = pressing ? `rgba(${colors.accent}, ${vis.toFixed(3)})` : `rgba(${colors.ink}, ${(0.8 * vis).toFixed(3)})`;
-      g.fillRect(Math.round(x - size / 2), Math.round(y - size / 2), size, size);
+      if (!(tip && now < tip.pressUntil)) return;
+      g.fillStyle = `rgba(${colors.accent}, ${vis.toFixed(3)})`;
+      g.fillRect(Math.round(x - 2), Math.round(y - 2), 4, 4);
     });
-    const box = frameBox(points);
-    g.strokeStyle = `rgba(${colors.ink}, ${(0.28 * vis).toFixed(3)})`;
-    g.strokeRect(Math.round(box[0]) + 0.5, Math.round(box[1]) + 0.5, Math.round(box[2] - box[0]), Math.round(box[3] - box[1]));
     g.font = `8px "Plex Mono", monospace`;
     const widthOf = g.measureText(label).width;
     const lx = side === 0 ? box[0] : box[2] - widthOf;
     g.fillStyle = `rgba(${colors.ink}, ${(0.7 * vis).toFixed(3)})`;
-    g.fillText(label, Math.round(lx), Math.round(box[1] - 5));
+    g.fillText(label, Math.round(lx), Math.round(box[1] - 10));
   }
 
   function drawMouse(vis, now) {
@@ -562,17 +598,14 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     const my = mouse.y + desk.oy.value;
     const { w, h } = mouse;
     const alpha = vis * (0.35 + 0.65 * desk.mouse.value);
-    g.lineWidth = 0.9;
-    g.strokeStyle = `rgba(${colors.ink}, ${(0.55 * alpha).toFixed(3)})`;
-    g.beginPath();
-    g.roundRect(mx - w / 2, my - h / 2, w, h, w / 2);
-    g.stroke();
-    g.beginPath();
-    g.moveTo(mx, my - h / 2);
-    g.lineTo(mx, my - h * 0.1);
-    g.moveTo(mx - w / 2, my - h * 0.1);
-    g.lineTo(mx + w / 2, my - h * 0.1);
-    g.stroke();
+    if (ready(sprites.mouse)) {
+      const sw = h * (468 / 556);
+      g.save();
+      g.imageSmoothingEnabled = false;
+      g.globalAlpha = Math.min(1, 0.9 * alpha);
+      g.drawImage(sprites.mouse, mx - sw / 2, my - h / 2, sw, h);
+      g.restore();
+    }
     for (let side = 0; side < 2; side++) {
       const pressed = kb.clicks[side] > now;
       if (!pressed) continue;
@@ -582,8 +615,6 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
       else g.roundRect(mx + 0.5, my - h / 2 + 1, w / 2 - 1.5, h * 0.4 - 1.5, [0, w / 2, 0, 0]);
       g.fill();
     }
-    g.fillStyle = `rgba(${colors.ink}, ${(0.6 * alpha).toFixed(3)})`;
-    g.fillRect(Math.round(mx - 1), Math.round(my - h * 0.36), 2, Math.round(h * 0.12));
     const shown = now - ghost.at < 1600 ? ghost : pointer;
     if (desk.mouse.value > 0.4 && shown.x >= 0) {
       g.font = `8px "Plex Mono", monospace`;
