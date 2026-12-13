@@ -134,6 +134,23 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
   let redMix = 0;
   let hovering = false;
   const worm = buffer && status ? createWorm({ buffer, status, colors, pointer, touchedAt: () => lastTouch, seed: () => text, family, den, sleeping: !wormOn }) : null;
+  const dj = document.createElement("iframe");
+  dj.src = "dojutsu.html";
+  dj.className = "dojutsu";
+  dj.title = "";
+  dj.setAttribute("aria-hidden", "true");
+  dj.tabIndex = -1;
+  eyeHost.appendChild(dj);
+  function syncDojutsu() {
+    const o = eye.openNow;
+    dj.style.opacity = o > 0.02 ? String(Math.min(1, o * 1.4)) : "0";
+    dj.style.pointerEvents = o > 0.6 ? "auto" : "none";
+  }
+  window.addEventListener("pointermove", (e) => {
+    const r = eyeHost.getBoundingClientRect();
+    const n = Math.min(window.innerWidth, window.innerHeight) * 0.5;
+    dj.contentWindow?.postMessage({ t: "gaze", nx: (e.clientX - (r.left + r.width / 2)) / n, ny: (e.clientY - (r.top + r.height / 2)) / n }, "*");
+  }, { passive: true });
   const eye = {
     state: "closed",
     lid: spring(0, 0.45, 1),
@@ -826,7 +843,7 @@ export function createWatch({ layer, deskHost, eyeHost, buffer, status, onState,
     const redBusy = stepRed(dt, now) || Boolean(summoned && !summoned.started);
     worm?.drawBody(g, now);
     const repairBusy = drawRepair(now);
-    if (box && eye.openNow > 0.001) drawEye(box, now);
+    syncDojutsu();
     worm?.drawRadar(g, now, width);
     const zap = worm?.zap(now);
     if (zap) drawZap(zap);
